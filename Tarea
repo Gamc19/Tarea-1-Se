@@ -1,0 +1,108 @@
+# semantic_network.py
+
+import networkx as nx
+import matplotlib.pyplot as plt
+
+def build_semantic_network():
+    G = nx.DiGraph()
+    # Nodos principales
+    conceptos = [
+        "Inteligencia Artificial",
+        "Aprendizaje Automático",
+        "Aprendizaje Supervisado",
+        "Aprendizaje No Supervisado",
+        "Aprendizaje por Refuerzo",
+        "Clasificación",
+        "Regresión",
+        "Clustering",
+        "Reducción de Dimensionalidad",
+        "Q-Learning",
+        "Policy Gradients",
+        # Algoritmos asociados
+        "Árboles de Decisión",
+        "Máquinas de Vectores de Soporte",
+        "Regresión Lineal",
+        "Regresión Logística",
+        "K-Means",
+        "DBSCAN",
+        "PCA"
+    ]
+    for c in conceptos:
+        G.add_node(c)
+
+    # Relaciones jerárquicas (PADRE → HIJO)
+    G.add_edge("Inteligencia Artificial", "Aprendizaje Automático")
+    G.add_edge("Aprendizaje Automático", "Aprendizaje Supervisado")
+    G.add_edge("Aprendizaje Automático", "Aprendizaje No Supervisado")
+    G.add_edge("Aprendizaje Automático", "Aprendizaje por Refuerzo")
+    G.add_edge("Aprendizaje Supervisado", "Clasificación")
+    G.add_edge("Aprendizaje Supervisado", "Regresión")
+    G.add_edge("Aprendizaje No Supervisado", "Clustering")
+    G.add_edge("Aprendizaje No Supervisado", "Reducción de Dimensionalidad")
+    G.add_edge("Aprendizaje por Refuerzo", "Q-Learning")
+    G.add_edge("Aprendizaje por Refuerzo", "Policy Gradients")
+
+    # Relaciones asociativas
+    G.add_edge("Clasificación", "Árboles de Decisión")
+    G.add_edge("Clasificación", "Máquinas de Vectores de Soporte")
+    G.add_edge("Regresión", "Regresión Lineal")
+    G.add_edge("Regresión", "Regresión Logística")
+    G.add_edge("Clustering", "K-Means")
+    G.add_edge("Clustering", "DBSCAN")
+    G.add_edge("Reducción de Dimensionalidad", "PCA")
+
+    return G
+
+def query_concept(G, concepto):
+    if concepto not in G:
+        print(f"❌ El concepto '{concepto}' no existe en la red.")
+        return
+    padres    = list(G.predecessors(concepto))
+    hijos     = list(G.successors(concepto))
+    vecinos   = set(nx.all_neighbors(G, concepto)) - set(padres) - set(hijos)
+
+    print(f"\n🔎 Concepto: {concepto}")
+    if padres:
+        print("  • Padres / niveles superiores:")
+        for p in padres:
+            print(f"    - {p}")
+    if hijos:
+        print("  • Subconceptos / niveles inferiores:")
+        for h in hijos:
+            print(f"    - {h}")
+    if vecinos:
+        print("  • Asociaciones (no jerárquicas):")
+        for v in vecinos:
+            print(f"    - {v}")
+
+def visualize_network(G, guardar_png=None):
+    pos = nx.spring_layout(G, seed=42)
+    plt.figure(figsize=(12,8))
+    nx.draw(
+        G, pos,
+        with_labels=True,
+        node_size=2000,
+        node_color='lightblue',
+        arrowsize=20,
+        font_size=10,
+        arrowstyle='-|>'
+    )
+    if guardar_png:
+        plt.savefig(guardar_png, format='PNG', dpi=150)
+        print(f"✅ Imagen guardada en {guardar_png}")
+    plt.show()
+
+def main():
+    G = build_semantic_network()
+    print("=== Red Semántica IA ===")
+    while True:
+        c = input("\nIngresa concepto (o 'salir'): ").strip()
+        if c.lower() == 'salir':
+            print("¡Hasta luego!")
+            break
+        query_concept(G, c)
+        if input("¿Mostrar toda la red gráficamente? (s/n): ").lower() == 's':
+            visualize_network(G, guardar_png='red_semantica_ia.png')
+
+if __name__ == "__main__":
+    main()
